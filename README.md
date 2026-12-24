@@ -49,6 +49,9 @@ design document and phase breakdown.
   the Reports screen can also share the currently selected period as a PNG image (a summary card
   with the stat tiles and both charts), previewed before it is sent. Web uses browser download,
   mobile uses the native share sheet
+- **DejaPoo Wrapped** — playful year-in-review story cards, available Dec 1 – Jan 31 via a
+  dismissible banner and a Settings entry; every card can be shared as an image; needs at least
+  10 entries in the year
 - **Daily reminders** — optional local notification at a user-chosen time ("Log today's movements"),
   with Android 13+ permission handling; hidden on web
 - **Update check** — Settings → About → "Check for updates" asks GitHub for the latest release

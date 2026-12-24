@@ -3,6 +3,8 @@ import 'package:dejapoo/data/notifications/notification_preferences.dart';
 import 'package:dejapoo/data/sync/sync_providers.dart';
 import 'package:dejapoo/data/sync/sync_reminder.dart';
 import 'package:dejapoo/data/sync/sync_reminder_preferences.dart';
+import 'package:dejapoo/features/wrapped/widgets/wrapped_banner.dart';
+import 'package:dejapoo/features/wrapped/wrapped_providers.dart';
 import 'package:dejapoo/ui/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,13 +45,30 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     // so a reboot or app update dropped the reminder for good.
     ref.watch(notificationPreferencesProvider);
 
-    final bool showBanner = ref.watch(syncReminderProvider).shouldShow;
+    // One banner at a time, so a phone never loses its screen to two. Stale
+    // data matters more; the recap follows once that is resolved or snoozed.
+    final int? wrappedYear = ref.watch(wrappedBannerYearProvider);
+    final Widget? banner = ref.watch(syncReminderProvider).shouldShow
+        ? const SyncStalenessBanner()
+        : wrappedYear != null
+            ? WrappedBanner(year: wrappedYear)
+            : null;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= kWideLayoutBreakpoint;
 
-        /// Puts the staleness banner above [child] inside the *shell's*
+        // Each branch navigator puts a modal barrier under its route, which
+        // drops the semantics of everything painted before it in the same
+        // container: the banner and, on wide layouts, the rail. A container of
+        // its own keeps the barrier's reach to the branch.
+        final Widget content = Semantics(
+          container: true,
+          explicitChildNodes: true,
+          child: navigationShell,
+        );
+
+        /// Puts the active banner above [child] inside the *shell's*
         /// Scaffold body, so it sits above the per-screen Scaffolds and their
         /// AppBars (a ScaffoldMessenger banner would belong to whichever
         /// screen Scaffold is on top, and disappear when branches switch).
@@ -57,10 +76,10 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         /// The banner takes over the status-bar inset while it is visible, so
         /// the inner AppBars must not reserve it a second time.
         Widget withBanner(Widget child) {
-          if (!showBanner) return child;
+          if (banner == null) return child;
           return Column(
             children: [
-              const SafeArea(bottom: false, child: SyncStalenessBanner()),
+              SafeArea(bottom: false, child: banner),
               Expanded(
                 child: MediaQuery.removePadding(
                   context: context,
@@ -74,7 +93,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
 
         if (!isWide) {
           return Scaffold(
-            body: withBanner(navigationShell),
+            body: withBanner(content),
             bottomNavigationBar: NavigationBar(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onDestinationSelected,
@@ -132,7 +151,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                       constraints: const BoxConstraints(
                         maxWidth: kContentMaxWidth,
                       ),
-                      child: navigationShell,
+                      child: content,
                     ),
                   ),
                 ),

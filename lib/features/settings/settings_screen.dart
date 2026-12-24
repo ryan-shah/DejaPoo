@@ -17,11 +17,14 @@ import 'package:dejapoo/data/sync/sync_service.dart';
 import 'package:dejapoo/data/updates/update_models.dart';
 import 'package:dejapoo/data/updates/update_providers.dart';
 import 'package:dejapoo/domain/domain.dart';
+import 'package:dejapoo/features/wrapped/wrapped_providers.dart';
+import 'package:dejapoo/ui/routing/app_router.dart';
 import 'package:dejapoo/ui/theme/theme.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -36,6 +39,7 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: const <Widget>[
+          _WrappedSection(),
           _AccountSection(),
           _SyncSection(),
           if (!kIsWeb) _NotificationSection(),
@@ -45,6 +49,30 @@ class SettingsScreen extends StatelessWidget {
           _AboutSection(),
         ],
       ),
+    );
+  }
+}
+
+/// Entry point to the end-of-year recap. Renders nothing out of season.
+class _WrappedSection extends ConsumerWidget {
+  const _WrappedSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final int? year = ref.watch(wrappedAvailableYearProvider);
+    if (year == null) return const SizedBox.shrink();
+
+    return Column(
+      children: <Widget>[
+        ListTile(
+          leading: const Icon(Icons.celebration_outlined),
+          title: Text('Your $year Wrapped'),
+          subtitle: const Text('Available until January 31'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.wrapped),
+        ),
+        const Divider(),
+      ],
     );
   }
 }

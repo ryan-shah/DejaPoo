@@ -6,13 +6,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'report_providers.g.dart';
 
-/// Set of Bristol types considered "healthy" (normal stool).
-const Set<BristolType> _healthyTypes = <BristolType>{
-  BristolType.type3,
-  BristolType.type4,
-  BristolType.type5,
-};
-
 /// The currently selected time range for the reports screen.
 ///
 /// Defaults to the calendar month containing "now" at construction time.
@@ -102,7 +95,7 @@ Future<ReportStats> reportStats(Ref ref) async {
 
   int healthyCount = 0;
   for (final MapEntry<BristolType, int> entry in distribution.entries) {
-    if (_healthyTypes.contains(entry.key)) {
+    if (entry.key.isHealthy) {
       healthyCount += entry.value;
     }
   }
