@@ -53,6 +53,9 @@ bd close <id>         # Complete work
 
 ## Build & Test
 
+CI pins Flutter 3.47.1 (`.github/workflows/`): on stable 3.50.4 `flutter pub get` cannot resolve
+against the current drift/riverpod versions. Unpin or bump it together with those versions.
+
 ```bash
 # Install dependencies
 flutter pub get

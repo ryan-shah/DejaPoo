@@ -24,7 +24,11 @@ jobs:
         id: version
         run: bash tool/ci_version.sh
 
+      # Pinned: on stable 3.50.4 `flutter pub get` cannot resolve test_api against drift_dev/riverpod_generator.
       - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.1
 
       - run: flutter pub get
 
