@@ -19,6 +19,9 @@ enum BristolType {
   /// The asset path of this type's icon.
   String get assetPath => 'assets/icons/bristol_type_$number.svg';
 
+  /// Whether this type is in the range generally considered normal (3-5).
+  bool get isHealthy => number >= 3 && number <= 5;
+
   /// Looks up the type for a Bristol Stool Chart [number] (1-7).
   static BristolType fromNumber(int number) {
     assert(number >= 1 && number <= 7, 'Bristol type must be 1-7');

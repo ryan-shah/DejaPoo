@@ -5,6 +5,7 @@ import 'package:dejapoo/data/notifications/notification_providers.dart';
 import 'package:dejapoo/data/notifications/notification_service.dart';
 import 'package:dejapoo/data/providers.dart';
 import 'package:dejapoo/data/repositories/drift_sync_state_repository.dart';
+import 'package:dejapoo/features/wrapped/wrapped_providers.dart';
 
 /// A [GoogleAuth] stub that reports a fixed [AuthStatus] without touching the
 /// google_sign_in plugin (which has no implementation under `flutter_test`).
@@ -23,6 +24,9 @@ class FakeGoogleAuth extends GoogleAuth {
 /// Overrides that let the app shell be pumped in a widget test: an in-memory
 /// database, a non-plugin auth notifier, and a fake notification service.
 ///
+/// The end-of-year recap is pinned to [today], out of season by default, so
+/// these tests do not change behaviour every December.
+///
 /// Pass [extraOverrides] to append screen-specific overrides; appending here
 /// rather than spreading at the call site keeps the list's element type intact,
 /// which `ProviderScope` checks at runtime.
@@ -34,9 +38,11 @@ dynamic shellOverrides(
   AppDatabase db, {
   AuthStatus authStatus = AuthStatus.signedOut,
   NotificationService? notificationService,
+  DateTime? today,
   dynamic extraOverrides,
 }) {
   final overrides = [
+    wrappedTodayProvider.overrideWithValue(today ?? DateTime(2026, 7)),
     appDatabaseProvider.overrideWithValue(db),
     syncStateRepositoryProvider.overrideWithValue(DriftSyncStateRepository(db)),
     googleAuthProvider.overrideWith(() => FakeGoogleAuth(authStatus)),

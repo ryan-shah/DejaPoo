@@ -156,3 +156,14 @@ Consequence: for `ReportRangeKind.last7Days` the `ReportRange.anchor` is the LAS
 period, inverting the "anchor = start of period" convention every other kind follows.
 `weekStart()`/`rollUpByWeek()` in `lib/domain/aggregates.dart` are unchanged — they remain
 chart-bucketing helpers, unrelated to the selected range.
+
+2026-12-24 — Added "DejaPoo Wrapped", a year-end story-card recap, outside Phases 0–6.
+User-requested. The season is Dec 1 – Jan 31 (local): December shows the current year, live
+through Dec 31, and January shows the previous year. Notes, blood, colour, urgency and strain
+never appear on cards, because the cards are shareable. The daily average runs from the first
+entry of the year, so it can differ from the Reports year view.
+
+2026-12-24 — CI is pinned to Flutter 3.47.1 in all four workflows. Unpinned, they took the
+latest stable (3.50.4), where `flutter pub get` fails: its `flutter_test` pins `test_api`
+0.7.14, which cannot be resolved with drift_dev 2.34.0 + riverpod_generator 4.x. Bumping those
+versions so the pin can move is tracked as dp-ke7.

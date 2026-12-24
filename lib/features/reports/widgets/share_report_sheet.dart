@@ -1,18 +1,12 @@
-import 'dart:ui' as ui;
-
 import 'package:dejapoo/data/export/file_delivery.dart';
 import 'package:dejapoo/domain/aggregates.dart';
 import 'package:dejapoo/domain/bristol_type.dart';
 import 'package:dejapoo/features/reports/providers/report_stats.dart';
 import 'package:dejapoo/features/reports/widgets/report_share_card.dart';
 import 'package:dejapoo/ui/theme/theme.dart';
+import 'package:dejapoo/ui/widgets/capture_png.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-
-/// Device-pixel multiplier used when rasterising the card. 3x keeps text
-/// crisp when the PNG is viewed full-screen or on a high-density display.
-const double _capturePixelRatio = 3;
 
 /// A modal bottom sheet that previews the current report period as a share
 /// card and rasterises it to a PNG on demand.
@@ -108,24 +102,7 @@ class ShareReportSheetState extends State<ShareReportSheet> {
   bool _busy = false;
 
   /// Rasterises the on-screen card to PNG bytes.
-  Future<Uint8List> captureCardPng() async {
-    final RenderRepaintBoundary boundary =
-        _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final ui.Image image = await boundary.toImage(
-      pixelRatio: _capturePixelRatio,
-    );
-    try {
-      final ByteData? data = await image.toByteData(
-        format: ui.ImageByteFormat.png,
-      );
-      if (data == null) {
-        throw StateError('Could not encode the report image');
-      }
-      return data.buffer.asUint8List();
-    } finally {
-      image.dispose();
-    }
-  }
+  Future<Uint8List> captureCardPng() => capturePng(_cardKey);
 
   /// File name for the exported image, e.g.
   /// `dejapoo_report_2026-07-01_2026-07-31.png`.
